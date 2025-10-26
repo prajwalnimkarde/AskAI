@@ -1,95 +1,133 @@
-// script.js - Logic for API Consumption
+// Configuration
+const API_URL = 'http://localhost:8080/api/chat';
 
-const chatMessages = document.getElementById('chat-messages');
-const inputForm = document.getElementById('input-form');
-const userInput = document.getElementById('user-input');
+// DOM Elements
+const chatForm = document.getElementById('chatForm');
+const messageInput = document.getElementById('messageInput');
+const chatMessages = document.getElementById('chatMessages');
+const sendButton = document.getElementById('sendButton');
 
-// ⚠️ IMPORTANT: Set this to the correct URL of your Spring Boot API
-const API_URL = 'http://localhost:8080/api/chat'; 
-
-/**
- * Creates and appends a message bubble to the chat.
- */
-function appendMessage(text, sender) {
+// Add message to chat
+function addMessage(text, isUser = false) {
     const messageDiv = document.createElement('div');
-    messageDiv.classList.add('message', sender === 'user' ? 'user-message' : 'bot-message');
-    messageDiv.textContent = text;
-    chatMessages.appendChild(messageDiv);
-    chatMessages.scrollTop = chatMessages.scrollHeight; // Auto-scroll
-    return messageDiv;
-}
-
-/**
- * Adds a loading indicator while waiting for the AI response.
- */
-function addLoadingIndicator() {
-    const loadingDiv = document.createElement('div');
-    loadingDiv.classList.add('message', 'bot-message');
-    loadingDiv.innerHTML = `
-        <div class="loading-dot"></div>
-        <div class="loading-dot"></div>
-        <div class="loading-dot"></div>
-        <span style="margin-left: 5px;">AI is thinking...</span>
-    `;
-    chatMessages.appendChild(loadingDiv);
-    chatMessages.scrollTop = chatMessages.scrollHeight;
-    return loadingDiv;
-}
-
-/**
- * Handles the form submission event.
- */
-inputForm.addEventListener('submit', async (e) => {
-    e.preventDefault(); 
-
-    const userQuestion = userInput.value.trim();
-    if (!userQuestion) return; 
-
-    // 1. Show user message and clear input
-    appendMessage(userQuestion, 'user');
-    userInput.value = '';
+    messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
     
-    // 2. Show loading state
-    const loadingIndicator = addLoadingIndicator();
+    const avatar = document.createElement('div');
+    avatar.className = `message-avatar ${isUser ? 'user-avatar' : 'bot-avatar'}`;
+    avatar.textContent = isUser ? 'You' : 'AI';
+    
+    const content = document.createElement('div');
+    content.className = 'message-content';
+    
+    const p = document.createElement('p');
+    p.textContent = text;
+    
+    content.appendChild(p);
+    messageDiv.appendChild(avatar);
+    messageDiv.appendChild(content);
+    
+    chatMessages.appendChild(messageDiv);
+    scrollToBottom();
+}
 
+// Add typing indicator
+function addTypingIndicator() {
+    const messageDiv = document.createElement('div');
+    messageDiv.className = 'message bot-message';
+    messageDiv.id = 'typingIndicator';
+    
+    const avatar = document.createElement('div');
+    avatar.className = 'message-avatar bot-avatar';
+    avatar.textContent = 'AI';
+    
+    const content = document.createElement('div');
+    content.className = 'message-content';
+    
+    const typingDiv = document.createElement('div');
+    typingDiv.className = 'typing-indicator';
+    
+    for (let i = 0; i < 3; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'typing-dot';
+        typingDiv.appendChild(dot);
+    }
+    
+    content.appendChild(typingDiv);
+    messageDiv.appendChild(avatar);
+    messageDiv.appendChild(content);
+    
+    chatMessages.appendChild(messageDiv);
+    scrollToBottom();
+}
+
+// Remove typing indicator
+function removeTypingIndicator() {
+    const indicator = document.getElementById('typingIndicator');
+    if (indicator) {
+        indicator.remove();
+    }
+}
+
+// Scroll to bottom of chat
+function scrollToBottom() {
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+// Send message to API
+async function sendMessage(question) {
     try {
-        // 3. POST request to the Spring Boot backend
         const response = await fetch(API_URL, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
-            // Matches the backend's expected JSON payload: {"question": "..."}
-            body: JSON.stringify({ question: userQuestion }),
+            body: JSON.stringify({ question })
         });
-
+        
         if (!response.ok) {
-            // Read error response if available for better debugging
-            const errorText = await response.text(); 
-            throw new Error(`Server returned status ${response.status}. Details: ${errorText.substring(0, 50)}...`);
+            throw new Error(`HTTP error! status: ${response.status}`);
         }
-
-        // The backend returns: {"answer": "..."}
+        
         const data = await response.json();
-        const botAnswer = data.answer || 'I received a response, but it was empty.';
-
-        // 4. Update the loading indicator with the final answer
-        loadingIndicator.textContent = botAnswer;
-        loadingIndicator.innerHTML = botAnswer; // Use innerHTML to ensure any hidden loading elements are cleared
-
+        return data.answer;
     } catch (error) {
-        console.error('Error fetching chat response:', error);
-        // 4. Display a clear error message in the chat
-        loadingIndicator.innerHTML = `
-            <span style="color: #a30000; font-weight: 500;">❌ Connection Error:</span>
-            <span style="font-size: 0.9em; margin-top: 5px; display: block;">${error.message}</span>
-            <span style="font-size: 0.8em; margin-top: 5px; display: block; color: #555;">Check your Spring Boot console for stack trace details.</span>
-        `;
-        loadingIndicator.style.backgroundColor = '#f8d7da'; // Light red background
-        loadingIndicator.style.color = '#721c24'; // Dark red text
-        loadingIndicator.style.border = '1px solid #f5c6cb';
+        console.error('Error sending message:', error);
+        throw error;
+    }
+}
+
+// Handle form submission
+chatForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const message = messageInput.value.trim();
+    if (!message) return;
+    
+    // Add user message
+    addMessage(message, true);
+    messageInput.value = '';
+    
+    // Disable input while processing
+    messageInput.disabled = true;
+    sendButton.disabled = true;
+    
+    // Show typing indicator
+    addTypingIndicator();
+    
+    try {
+        const answer = await sendMessage(message);
+        removeTypingIndicator();
+        addMessage(answer, false);
+    } catch (error) {
+        removeTypingIndicator();
+        addMessage('Sorry, I encountered an error. Please try again.', false);
     } finally {
-        chatMessages.scrollTop = chatMessages.scrollHeight; 
-        userInput.focus(); 
+        // Re-enable input
+        messageInput.disabled = false;
+        sendButton.disabled = false;
+        messageInput.focus();
     }
 });
+
+// Auto-resize and focus input
+messageInput.focus();
