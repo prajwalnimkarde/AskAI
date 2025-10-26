@@ -7,7 +7,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class AskAiApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(AskAiApplication.class, args);
+        SpringApplication.run(AskAiApplication.class, args);
 	}
 
 }
