@@ -1,0 +1,142 @@
+/* style.css - Attractive UI */
+
+/* === General Body & Fonts === */
+body {
+    font-family: 'Poppins', sans-serif; 
+    margin: 0;
+    padding: 0;
+    background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%); /* Soft gradient background */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    color: #333;
+    overflow: hidden; 
+}
+
+/* === Chat Container (Card Effect) === */
+#chat-container {
+    width: 100%;
+    max-width: 550px; 
+    background-color: #ffffff;
+    border-radius: 15px; 
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15); /* Prominent shadow */
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    height: 75vh; 
+    min-height: 500px;
+    position: relative;
+    padding-bottom: 70px; 
+}
+
+/* === Header Style === */
+.chat-header {
+    background: linear-gradient(45deg, #6dd5ed 0%, #2193b0 100%); /* Blue gradient header */
+    color: white;
+    padding: 15px 20px;
+    text-align: center;
+    font-weight: 500;
+}
+
+/* === Messages Area === */
+#chat-messages {
+    flex-grow: 1; 
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px; 
+    scroll-behavior: smooth;
+}
+
+/* === Message Bubbles === */
+.message {
+    max-width: 75%; 
+    padding: 12px 18px;
+    border-radius: 20px; 
+    line-height: 1.5;
+    word-wrap: break-word;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1); 
+}
+
+.user-message {
+    align-self: flex-end;
+    background-color: #007bff; /* Primary blue */
+    color: white;
+    border-bottom-right-radius: 5px; 
+}
+
+.bot-message {
+    align-self: flex-start;
+    background-color: #e9ecef; /* Light gray */
+    color: #333;
+    border-bottom-left-radius: 5px; 
+}
+
+/* === Input Form and Button === */
+#input-form {
+    display: flex;
+    padding: 15px 20px;
+    background-color: #ffffff;
+    border-top: 1px solid #eee;
+    position: absolute; 
+    bottom: 0;
+    left: 0;
+    right: 0;
+}
+
+#user-input {
+    flex-grow: 1;
+    padding: 12px 18px;
+    border: 1px solid #ced4da;
+    border-radius: 25px; /* Pill-shaped input */
+    margin-right: 10px;
+    font-size: 1em;
+    outline: none;
+}
+
+#send-button {
+    background-color: #28a745; /* Green send button */
+    color: white;
+    border: none;
+    border-radius: 25px; 
+    padding: 10px; 
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.3s, transform 0.2s;
+    width: 50px; 
+    height: 50px;
+}
+
+#send-button:hover {
+    background-color: #218838;
+    transform: translateY(-1px); 
+}
+
+/* === Loading Indicator === */
+.loading-dot {
+    height: 10px;
+    width: 10px;
+    background-color: #999;
+    border-radius: 50%;
+    display: inline-block;
+    margin: 0 3px;
+    animation: bounce 1s infinite ease-in-out;
+    opacity: 0.7;
+}
+
+.loading-dot:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.loading-dot:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes bounce {
+    0%, 80%, 100% { transform: scale(0); opacity: 0; }
+    40% { transform: scale(1.0); opacity: 1; }
+}
